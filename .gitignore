@@ -1,0 +1,6 @@
+#These files needn't to be tracked
+__pycache__/
+*.pyc
+venv/
+.venv/
+.vscode/
