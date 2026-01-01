@@ -17,6 +17,15 @@ class MySideBar(QMainWindow, Ui_MainWindow):
 
         # Sidebar Setup
         self.icons_name_widget.setHidden(True)      #icon and iconwithTEXT doesn't appear at the same time
+
+        # Set the startup page to the Home Page (Index 0)
+        self.stackedWidget.setCurrentIndex(0)
+
+
+        # Ensure no sidebar buttons look "active" at startup
+        self.image_compressor_icon.setChecked(False)
+        self.image_compressor_text_button.setChecked(False)
+
         #when buttons in the side bars are clicked
         self.image_compressor_icon.clicked.connect(self.switch_to_imageCompressorPage)
         self.image_compressor_text_button.clicked.connect(self.switch_to_imageCompressorPage)
@@ -24,6 +33,11 @@ class MySideBar(QMainWindow, Ui_MainWindow):
         #image compressor UI connections
         self.browse_button.clicked.connect(self.browse_files)
         self.compress_button.clicked.connect(self.run_compression)
+
+        # Enable clicking on the App Name/app_logo to go Home
+        self.app_name.installEventFilter(self)
+        self.app_logo1.installEventFilter(self)
+        self.app_logo2.installEventFilter(self)
 
         #enable drag and drop
         self.image_compressor_frame.installEventFilter(self)
@@ -34,9 +48,19 @@ class MySideBar(QMainWindow, Ui_MainWindow):
         # Set a default value so the UI isn't empty
         self.target_size_input.setText("500")
 
-    #for each app in we make, we need to make a function
-    def switch_to_imageCompressorPage(self):
+    #Homepage Function
+    def switch_to_home(self):
+        # Go to Index 0 (Home Page)
         self.stackedWidget.setCurrentIndex(0)
+        
+        # Uncheck all sidebar buttons so it looks like we are "home"
+        self.image_compressor_icon.setChecked(False)
+        self.image_compressor_text_button.setChecked(False)
+
+    #for each app in we make, we need to make a function
+    #1
+    def switch_to_imageCompressorPage(self):
+        self.stackedWidget.setCurrentIndex(1)
 
     def browse_files(self):
         file_filter = "Images (*.png *.jpg *.jpeg *.webp)"
@@ -45,6 +69,11 @@ class MySideBar(QMainWindow, Ui_MainWindow):
             self.process_selected_file(file_path)
 
     def eventFilter(self, source, event):
+        if event.type() == QEvent.Type.MouseButtonRelease:
+                if source == self.app_name or source == self.app_logo1 or source == self.app_logo2:
+                    self.switch_to_home()
+                    return True
+                
         if source == self.image_compressor_frame:
 
             # 1. User drags file INTO the frame area
