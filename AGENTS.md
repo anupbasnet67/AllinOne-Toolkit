@@ -12,7 +12,8 @@ behind one sidebar. Current tools:
 
 | Tool | Page | Logic |
 |---|---|---|
-| Image Compressor — hit a target file size in KB (saves JPG) | `ui/pages/compressor.py` | `apps/image_compressor/compressor_logic.py` |
+| Images to PDF: many images → compressed → ordered → one small PDF (size limit, B&W, page layout) | `ui/pages/images_to_pdf.py` | `apps/images_to_pdf/pdf_logic.py` |
+| Image Compressor: hit a target file size in KB (saves JPG) | `ui/pages/compressor.py` | `apps/image_compressor/compressor_logic.py` |
 | Image Cropper — free/fixed-ratio crop, rotate, zoom, save PNG/JPG/WebP | `ui/pages/cropper.py` | `apps/image_cropper/cropper_logic.py` |
 
 More tools are planned (see README roadmap).
@@ -47,6 +48,7 @@ Key rules:
 - **Tools register in one place:** `TOOLS` in `ui/shell.py`. The sidebar, home cards, stacked pages and `Ctrl+1..9` shortcuts are generated from it.
 - **Every tool page subclasses `ToolPage`** (`ui/components/tool_page.py`) and sets `name`, `subtitle`, `description`, `icon_name`, `illustration`. It fills `self.workspace_stack` (left) and `self.inspector` (right), and overrides `open_file()`, `primary_action()` and `reset()` for `Ctrl+O / Ctrl+S / Ctrl+R`.
 - **Logic stays out of the UI.** Logic functions return data, such as `CompressionResult`, and the page decides how to show it.
+- **Shared logic is reused, not copied.** Images to PDF compresses with `ImageProcessor` from the compressor (`load`, `encode`, `compress_to_bytes`), and its PDF writer embeds those JPEG bytes directly, with no re-encoding.
 - **Slow work runs off the UI thread** (`QThreadPool` + `QRunnable`, see `compressor.py`). While it runs, disable the inputs and show the progress on the primary button.
 
 ## 4. UI rules (summary — full detail in DESIGN.md)

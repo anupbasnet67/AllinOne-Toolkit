@@ -257,6 +257,24 @@ Click opens the tool. Cards go in a responsive grid (gap 16).
 - Recolor at runtime by replacing `currentColor` in the SVG before loading it into `QIcon`, so icons follow the tokens (secondary, accent when active).
 - The existing full-color PNG icons (`compression.png`, `imageCrop.png`) can stay **only** inside home tool cards as illustrations. Use line icons in the sidebar and buttons.
 
+### 7.12 Page grid (Images → PDF)
+- A `QListWidget#PageGrid` in wrapping list mode, so the **visual order is the page order**. Cards stretch to fill each row (min width 164px).
+- The well is `bg.sunken`, radius 6, padding 8. While files are dragged in from outside, it turns `accent.subtle`.
+- **Card** (painted by `PageCardDelegate`):
+  - `bg.surface`, 1px `border.subtle`, radius 10. Hover: `accent.border`. Selected: `accent.subtle` fill and a 2px `accent` border.
+  - Thumbnail in a sunken well, with a page-number badge (`overlay.pill`, or `accent` when selected) in the top-left corner.
+  - File name (9pt, middle-elided), then a caption: `688 KB · was 4.7 MB`.
+  - Pending: "Compressing…" in the well, or an "Updating…" pill over the old thumbnail while it is being redone.
+- **Input:**
+  - Drag to reorder. Drop files from outside to add them.
+  - `Ctrl+←/→` moves the selection, `Del` removes it.
+  - Right-click: Move to start / Move to end / Rotate / Remove.
+- **Removing** always shows an `info` toast with **Undo**.
+
+### 7.13 Menus
+`QMenu`: `bg.surface`, 1px `border.subtle`, radius 8, padding 4. Items have radius 4, padding 6/16/6/12, hover `bg.hover`, and a 1px `border.subtle` separator.
+Open a menu from a normal `secondary` button with `menu.exec(...)`. Don't use `setMenu`, because it adds Fusion's arrow.
+
 ---
 
 ## 8. Page specs
@@ -282,6 +300,22 @@ Click opens the tool. Cards go in a responsive grid (gap 16).
 - After saving: a success toast, and keep the image loaded. Don't wipe the canvas, because the user may want another crop. Offer "Start over" as a ghost button instead.
 
 ---
+
+### 8.4 Images to PDF
+- Workspace: a multi-file drop zone ("Drop all your images here"; folders allowed) → page grid (§7.12). Above the grid is a toolbar with `Add images`, `Sort` (menu), the caption "Drag cards to reorder" (with keyboard tips in its tooltip), and icon buttons rotate ↺ ↻ and remove, which are enabled when something is selected.
+- Inspector sections:
+  1. **Your PDF**: "5 pages · originals 19.1 MB", then the *Estimated size* `stat`, then a note: "80% smaller…", "Still compressing 2 of 5…", or "Will be reduced to fit under 5 MB…".
+  2. **Size & quality**:
+     - Segmented *Small / Balanced / High*, with a hint about pixel size.
+     - *Keep PDF under*: *No limit / 2 / 5 / 10 MB*.
+     - *Color / Black & white*.
+  3. **Page layout**:
+     - *Letter / A4 / Fit image*. The default comes from the system locale (Letter for US).
+     - Orientation *Auto / Portrait / Landscape*, hidden for *Fit image*.
+     - Margins *None / Small / Normal*.
+  4. Footer: `ghost` "Clear" and `primary` "Create PDF". The primary button reads "Compressing 3 of 5…" until all pages are ready, and is disabled until then.
+- Pages are compressed **when added** (background thread pool), so creating the PDF is near-instant unless a size limit forces another pass. Changing quality, color or rotation re-compresses only the affected pages.
+- After creating: a `success` banner and a toast with **Open file**. The pages stay, so the user can tweak and create again. If the limit is unreachable: a `warning` banner with the smallest size achieved.
 
 ## 9. Interaction & accessibility
 - **Keyboard:** `Ctrl+O` open, `Ctrl+S` save/compress, `Ctrl+R` reset, `Ctrl+B` toggle sidebar, `Ctrl+1..9` switch tools. Show shortcuts in tooltips.
@@ -337,7 +371,7 @@ Rules for the agent:
 
 ## 11. Status
 
-The redesign in this document is implemented (Home, Image Compressor, Image Cropper).
+The redesign in this document is implemented (Home, Images to PDF, Image Compressor, Image Cropper).
 The old Qt Designer files (`firstQT.ui`, `ui_all_in_one.py`, `resources*`, `app_main.py`) were removed;
 everything is now built in code under `ui/`. Not yet built: the optional Dusk theme toggle,
 and a Settings page.

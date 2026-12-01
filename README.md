@@ -1,8 +1,26 @@
 # All-in-One Toolkit 🛠️
 
-A modular desktop application built with **Python** and **PySide6**. This toolkit is designed as a central hub for various productivity apps, featuring a smart **Image Compressor** and an intuitive **Image Cropper**.
+A modular desktop application built with **Python** and **PySide6**. This toolkit is designed as a central hub for various productivity apps, featuring **Images to PDF**, a smart **Image Compressor** and an intuitive **Image Cropper**.
 
 ## 🖼️ Available Apps
+
+### Images to PDF
+
+Turn a batch of photos (homework, notes, receipts, scans) into one small, ordered PDF, ready to upload.
+
+#### ✨ Key Features
+
+* **Add everything at once**: drop many images or a whole folder. Duplicates and non-image files are skipped, with a message saying so.
+* **Compressed as they arrive**: each image is compressed in the background using the Image Compressor's logic. Every card shows its size, and the panel shows the estimated PDF size live.
+* **Put them in order**: drag cards to reorder, or sort by name (`IMG_2` before `IMG_10`) or by date taken. `Ctrl+←/→` moves pages, and right-click offers *Move to start / end*.
+* **Fix pages**: rotate or remove pages (with **Undo**). Sideways phone photos are turned upright automatically.
+* **Small files**: *Small / Balanced / High* quality, and **Keep PDF under 2 / 5 / 10 MB** for upload portals with size caps. Pages are shrunk further only if needed.
+* **Black & white mode**: makes handwritten notes smaller and easier to read.
+* **Page layout**: Letter or A4 (picked from your region) or *Fit image*, with auto/portrait/landscape orientation and margins.
+* **One click**: **Create PDF**, then **Open file** from the notification.
+* Supports JPG, PNG, WebP, BMP, TIFF and GIF, plus iPhone HEIC photos with `pip install pillow-heif`.
+
+---
 
 ### Image Compressor
 
@@ -95,6 +113,7 @@ AllinOne-Toolkit/
 ├── main.py                  # entry point
 ├── DESIGN.md                # UI design system — read before changing the UI
 ├── apps/                    # tool logic (no widgets)
+│   ├── images_to_pdf/pdf_logic.py
 │   ├── image_compressor/compressor_logic.py
 │   └── image_cropper/cropper_logic.py
 ├── ui/
@@ -102,7 +121,7 @@ AllinOne-Toolkit/
 │   ├── assets.py            # asset paths + tinted SVG icons
 │   ├── theme/               # tokens.py, style.qss, apply_theme()
 │   ├── components/          # shared widgets (drop zone, inspector, toast, …)
-│   ├── pages/               # home.py, compressor.py, cropper.py
+│   ├── pages/               # home.py, images_to_pdf.py, compressor.py, cropper.py
 │   └── icons/               # line icons (SVG, currentColor)
 ├── icons&images/            # logo and tool illustrations
 └── README.md
@@ -164,6 +183,15 @@ The application will open with the available tools accessible from the main inte
 
 ## 📖 How to Use
 
+### Images to PDF
+
+1. Open **Images to PDF** from the sidebar.
+2. Drop all your images (or a folder) onto the drop area, or click **Browse files**.
+3. Wait a moment while each image is compressed. The size appears on its card.
+4. Arrange the pages: drag cards, use **Sort**, or select and press `Ctrl+←/→`. Rotate or remove with the toolbar buttons.
+5. Optionally choose quality, **Keep PDF under**, **Black & white**, and the page size and margins.
+6. Click **Create PDF**, pick where to save it, then click **Open file**.
+
 ### Image Compressor
 
 1. Navigate to the **Image Compressor** section.
@@ -210,12 +238,14 @@ The application will open with the available tools accessible from the main inte
 
 The toolkit is designed to be expanded with additional productivity applications.
 
+* [x] **Images to PDF**
 * [x] **Image Compressor**
 * [x] **Image Cropper**
-* [ ] **App 3:** Planned
-* [ ] **App 4:** Planned
-* [ ] **Additional productivity tools**
-* [ ] **More image-processing utilities**
+* [ ] **PDF toolkit**: merge, split, reorder and rotate pages
+* [ ] **Image converter & resizer**: batch, including HEIC → JPG
+* [ ] **Document scanner**: straighten and clean up photos of paper
+* [ ] **PDF compressor**
+* [ ] **Word & character counter**, **QR code generator**
 
 ---
 
