@@ -1,13 +1,19 @@
-from PySide6.QtWidgets import QApplication
 import sys
-from app_main import MySideBar
 
-#image compression
-from apps.image_compressor.compressor_logic import ImageProcessor
+from PySide6.QtWidgets import QApplication
 
-app = QApplication(sys.argv)
+from ui.shell import MainWindow
+from ui.theme import apply_theme
 
-window = MySideBar()
 
-window.show()
-app.exec()
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("All in One Toolkit")
+    apply_theme(app)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
