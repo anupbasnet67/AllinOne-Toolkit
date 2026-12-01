@@ -110,6 +110,16 @@ app=QApplication(sys.argv); apply_theme(app); w=MainWindow(); w.show(); app.proc
 - Don't commit `__pycache__/`, `.venv/`, IDE settings, screenshots or scratch scripts. Check `git status` before committing.
 - Commit, push and open PRs only when the user asks. Never force-push `main`. Never merge a PR yourself unless told to.
 
+**Review before push (required)**
+1. After committing, **stop**. Do not push in the same step, even if pushing was mentioned earlier.
+2. Tell the user the branch name, how many commits it has, and each commit's subject, so they can review it in **GitKraken**. Local-only commits appear there before any push.
+3. Push only after the user explicitly approves *after* that review, e.g. "looks good, push".
+4. If the user asks for changes, it's fine to rewrite the unpushed commits (amend, re-group, reword) because nobody else has them. Once a branch is pushed, add new commits instead of rewriting.
+
+**After a PR is squash-merged**
+- `git checkout main && git pull`, then start the next branch from the updated `main`.
+- The old feature branch is safe to delete locally (`git branch -D <name>`; `-D` because squash-merging means git can't see it as merged). Delete it on GitHub too, using the PR's *Delete branch* button.
+
 ## 8. Known gaps / ideas
 
 - The optional "Dusk" theme tokens exist (`ui/theme/tokens.py`), but nothing in the UI switches to them yet.
