@@ -21,12 +21,13 @@ More tools are planned (see README roadmap).
 ## 2. Running it
 
 ```bash
-pip install PySide6 Pillow      # Python 3.10+
+pip install PySide6 Pillow pillow-heif   # Python 3.10+; pillow-heif is optional (HEIC photos)
 python main.py
 ```
 
 - The project folder is `icons&images` — **quote paths** containing `&` in shells.
 - Dev machine is Windows 11; both PowerShell and Git Bash are used.
+- HEIC support is registered once in `apps/image_compressor/compressor_logic.py` (`HEIF_SUPPORTED`). Tools must use that flag rather than importing `pillow_heif` themselves. Qt can't decode HEIC, so previews of HEIC files go through Pillow.
 
 ## 3. Architecture
 

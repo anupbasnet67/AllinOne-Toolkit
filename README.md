@@ -18,7 +18,7 @@ Turn a batch of photos (homework, notes, receipts, scans) into one small, ordere
 * **Black & white mode**: makes handwritten notes smaller and easier to read.
 * **Page layout**: Letter or A4 (picked from your region) or *Fit image*, with auto/portrait/landscape orientation and margins.
 * **One click**: **Create PDF**, then **Open file** from the notification.
-* Supports JPG, PNG, WebP, BMP, TIFF and GIF, plus iPhone HEIC photos with `pip install pillow-heif`.
+* Supports JPG, PNG, WebP, BMP, TIFF, GIF and iPhone **HEIC** photos.
 
 ---
 
@@ -41,7 +41,7 @@ A powerful tool to optimize images for web and storage without complex software.
 * **Live Preview**
 
   * Validates supported file types immediately.
-  * Supports `.png`, `.jpg`, `.jpeg`, and `.webp`.
+  * Supports `.png`, `.jpg`, `.jpeg`, `.webp` and iPhone `.heic` / `.heif` photos (saved as JPG, so it doubles as a HEIC → JPG converter).
   * Displays the image while maintaining its original aspect ratio.
 
 * **Secure Saving**
@@ -101,7 +101,7 @@ A versatile image-editing tool for cropping, rotating, resizing, and previewing 
 
 * **Language:** Python 3.10+
 * **GUI Framework:** [PySide6](https://pypi.org/project/PySide6/)
-* **Image Processing:** [Pillow](https://python-pillow.org/)
+* **Image Processing:** [Pillow](https://python-pillow.org/) + [pillow-heif](https://pypi.org/project/pillow-heif/) for HEIC
 * **UI:** Code-built PySide6 widgets themed with one token-driven QSS stylesheet (see [`DESIGN.md`](DESIGN.md))
 
 ---
@@ -151,6 +151,7 @@ The application requires:
 * Python 3.10+
 * PySide6
 * Pillow
+* pillow-heif (iPhone HEIC photos; optional, but recommended)
 
 ### 2. Clone the Repository
 
@@ -166,7 +167,7 @@ cd AllinOne-Toolkit
 Install the required Python packages:
 
 ```bash
-pip install PySide6 Pillow
+pip install PySide6 Pillow pillow-heif
 ```
 
 ### 4. Run the Application
