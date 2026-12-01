@@ -12,18 +12,10 @@ from datetime import datetime
 
 from PIL import Image
 
-from apps.image_compressor.compressor_logic import ImageProcessor
-
-try:  # optional: iPhone photos (pip install pillow-heif)
-    import pillow_heif
-
-    pillow_heif.register_heif_opener()
-    HEIF_SUPPORTED = True
-except ImportError:
-    HEIF_SUPPORTED = False
+from apps.image_compressor.compressor_logic import HEIF_EXTENSIONS, HEIF_SUPPORTED, ImageProcessor
 
 SUPPORTED_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff") + (
-    (".heic", ".heif") if HEIF_SUPPORTED else ()
+    HEIF_EXTENSIONS if HEIF_SUPPORTED else ()
 )
 
 # Longest side in pixels and JPEG quality per preset. Around 200 DPI on a letter page
