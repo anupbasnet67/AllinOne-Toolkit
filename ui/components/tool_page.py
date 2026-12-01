@@ -59,9 +59,11 @@ class ToolPage(QWidget):
     def reset(self):
         pass
 
-    def notify_saved(self, path, message=""):
-        folder = os.path.dirname(path)
+    def notify_saved(self, path, message="", open_file=False):
+        """Success toast with an action that opens the saved file (or its folder)."""
+        target = path if open_file else os.path.dirname(path)
         self.toast.show_toast(
             "success", f"Saved {os.path.basename(path)}", message,
-            "Open folder", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(folder)),
+            "Open file" if open_file else "Open folder",
+            lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(target)),
         )

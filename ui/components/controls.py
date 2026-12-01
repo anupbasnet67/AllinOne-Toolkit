@@ -85,7 +85,7 @@ class SegmentedControl(QFrame):
         self.group.setExclusive(True)
         columns = columns or len(options)
         for index, text in enumerate(options):
-            item = QPushButton(text)
+            item = QPushButton(text.replace("&", "&&"))  # '&' would otherwise mark a mnemonic
             item.setCheckable(True)
             item.setCursor(Qt.CursorShape.PointingHandCursor)
             item.setFocusPolicy(Qt.FocusPolicy.TabFocus)
