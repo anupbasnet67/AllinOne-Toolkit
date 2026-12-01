@@ -1,7 +1,7 @@
 import os
 
 from PySide6.QtCore import QRect, Qt
-from PySide6.QtGui import QPixmap, QTransform
+from PySide6.QtGui import QImage, QPainter, QPixmap, QTransform
 
 
 class ImageCropperProcessor:
@@ -41,4 +41,14 @@ class ImageCropperProcessor:
             return False
         extension = os.path.splitext(output_path)[1].lower()
         formats = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
-        return pixmap.save(output_path, formats.get(extension))
+        image_format = formats.get(extension)
+        image = pixmap.toImage()
+        if image_format == "JPEG" and image.hasAlphaChannel():
+            # JPEG has no transparency; flatten onto white instead of black.
+            flat = QImage(image.size(), QImage.Format.Format_RGB32)
+            flat.fill(Qt.GlobalColor.white)
+            painter = QPainter(flat)
+            painter.drawImage(0, 0, image)
+            painter.end()
+            image = flat
+        return image.save(output_path, image_format)

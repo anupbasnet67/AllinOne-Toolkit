@@ -84,7 +84,7 @@ A versatile image-editing tool for cropping, rotating, resizing, and previewing 
 * **Language:** Python 3.10+
 * **GUI Framework:** [PySide6](https://pypi.org/project/PySide6/)
 * **Image Processing:** [Pillow](https://python-pillow.org/)
-* **UI Design:** Qt Designer & QSS (Qt Style Sheets)
+* **UI:** Code-built PySide6 widgets themed with one token-driven QSS stylesheet (see [`DESIGN.md`](DESIGN.md))
 
 ---
 
@@ -92,22 +92,23 @@ A versatile image-editing tool for cropping, rotating, resizing, and previewing 
 
 ```text
 AllinOne-Toolkit/
-├── main.py
-├── app_main.py
-├── ui_all_in_one.py
-├── resources_rc.py
-├── apps/
-│   ├── image_compressor/
-│   │   └── compressor_logic.py
-│   └── image_cropper/
-│       └── cropper_logic.py
+├── main.py                  # entry point
+├── DESIGN.md                # UI design system — read before changing the UI
+├── apps/                    # tool logic (no widgets)
+│   ├── image_compressor/compressor_logic.py
+│   └── image_cropper/cropper_logic.py
+├── ui/
+│   ├── shell.py             # main window, sidebar, top bar, TOOLS registry
+│   ├── assets.py            # asset paths + tinted SVG icons
+│   ├── theme/               # tokens.py, style.qss, apply_theme()
+│   ├── components/          # shared widgets (drop zone, inspector, toast, …)
+│   ├── pages/               # home.py, compressor.py, cropper.py
+│   └── icons/               # line icons (SVG, currentColor)
+├── icons&images/            # logo and tool illustrations
 └── README.md
 ```
 
-### File/Directory Overview
-
-| File / Directory         | Description                                                |
-| ------------------------ | ---------------------------------------------------------- |
+------------------------ | ---------------------------------------------------------- |
 | `main.py`                | Application entry point                                    |
 | `app_main.py`            | Main application controller, UI events, and navigation     |
 | `ui_all_in_one.py`       | Compiled Qt Designer UI file                               |

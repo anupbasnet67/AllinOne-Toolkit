@@ -1,0 +1,273 @@
+/* All-in-One Toolkit — global stylesheet (DESIGN.md).
+   Double-brace placeholders are filled from ui/theme/tokens.py. Never hard-code colors here. */
+
+QMainWindow, #Root { background: {{bg.canvas}}; }
+QWidget { color: {{text.primary}}; }
+
+QToolTip {
+    background: {{text.primary}};
+    color: {{bg.surface}};
+    border: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+/* ---------- Typography roles ---------- */
+QLabel { background: transparent; }
+QLabel[role="display"]   { font-size: 22pt; font-weight: 600; }
+QLabel[role="title"]     { font-size: 16pt; font-weight: 600; }
+QLabel[role="subtitle"]  { font-size: 10pt; color: {{text.secondary}}; }
+QLabel[role="section"]   { font-size: 10.5pt; font-weight: 600; }
+QLabel[role="body"]      { font-size: 10pt; }
+QLabel[role="label"]     { font-size: 9.5pt; font-weight: 500; color: {{text.secondary}}; }
+QLabel[role="caption"]   { font-size: 8.5pt; color: {{text.muted}}; }
+QLabel[role="overline"]  { font-size: 8pt; font-weight: 600; color: {{text.muted}}; }
+QLabel[role="stat"]      { font-size: 18pt; font-weight: 600; }
+QLabel[role="stat"][tone="highlight"] { color: {{highlight.strong}}; }
+QLabel[role="link"]      { font-size: 9.5pt; font-weight: 600; color: {{accent}}; }
+QLabel[role="dropTitle"] { font-size: 13pt; font-weight: 600; }
+
+/* ---------- Shell ---------- */
+#Sidebar {
+    background: {{bg.surface}};
+    border: none;
+    border-right: 1px solid {{border.subtle}};
+}
+QPushButton#Brand {
+    background: transparent;
+    border: none;
+    text-align: left;
+    padding: 0 6px;
+    min-height: 40px;
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: {{text.primary}};
+}
+QPushButton#Brand[collapsed="true"] { text-align: center; padding: 0; }
+
+QPushButton#SidebarItem {
+    background: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    min-height: 36px;
+    padding: 0 12px 0 9px;
+    text-align: left;
+    color: {{text.secondary}};
+    font-weight: 500;
+}
+QPushButton#SidebarItem:hover   { background: {{bg.hover}}; color: {{text.primary}}; }
+QPushButton#SidebarItem:checked {
+    background: {{accent.subtle}};
+    color: {{accent}};
+    font-weight: 600;
+    border-left: 3px solid {{accent}};
+}
+QPushButton#SidebarItem:focus   { background: {{bg.hover}}; }
+QPushButton#SidebarItem:checked:focus { background: {{accent.subtle}}; }
+QPushButton#SidebarItem[collapsed="true"] { padding: 0; text-align: center; }
+
+#TopBar {
+    background: {{bg.surface}};
+    border: none;
+    border-bottom: 1px solid {{border.subtle}};
+}
+
+/* ---------- Cards & panels ---------- */
+QFrame#Card {
+    background: {{bg.surface}};
+    border: 1px solid {{border.subtle}};
+    border-radius: 10px;
+}
+QFrame#InspectorSection { background: transparent; border: none; }
+QFrame#InspectorSection[divider="true"] { border-top: 1px solid {{border.subtle}}; }
+QFrame#InspectorFooter {
+    background: transparent;
+    border: none;
+    border-top: 1px solid {{border.subtle}};
+}
+
+QScrollArea { background: transparent; border: none; }
+QScrollBar:vertical { width: 10px; background: transparent; margin: 2px; }
+QScrollBar::handle:vertical { background: {{border.strong}}; border-radius: 3px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: {{text.muted}}; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
+QScrollBar:horizontal { height: 0; }
+
+/* ---------- Buttons (default = secondary) ---------- */
+QPushButton {
+    background: {{bg.surface}};
+    color: {{text.primary}};
+    border: 1px solid {{border.strong}};
+    border-radius: 6px;
+    min-height: 30px;
+    padding: 0 15px;
+    font-weight: 500;
+}
+QPushButton:hover    { background: {{bg.hover}}; }
+QPushButton:pressed  { background: {{bg.sunken}}; }
+QPushButton:focus    { border: 2px solid {{accent}}; padding: 0 14px; }
+QPushButton:disabled { color: {{text.muted}}; background: {{bg.surface}}; border-color: {{border.subtle}}; }
+
+QPushButton[variant="primary"] {
+    background: {{accent}};
+    color: {{text.onAccent}};
+    border: none;
+    min-height: 36px;
+    padding: 0 16px;
+    font-weight: 600;
+}
+QPushButton[variant="primary"]:hover    { background: {{accent.hover}}; }
+QPushButton[variant="primary"]:pressed  { background: {{accent.pressed}}; }
+QPushButton[variant="primary"]:focus    { border: 2px solid {{accent.pressed}}; padding: 0 14px; }
+QPushButton[variant="primary"]:disabled { background: {{bg.sunken}}; color: {{text.muted}}; }
+
+QPushButton[variant="ghost"] {
+    background: transparent;
+    border: none;
+    color: {{text.secondary}};
+    min-height: 32px;
+    padding: 0 12px;
+}
+QPushButton[variant="ghost"]:hover   { background: {{bg.hover}}; color: {{text.primary}}; }
+QPushButton[variant="ghost"]:pressed { background: {{bg.sunken}}; }
+QPushButton[variant="ghost"]:focus   { border: 2px solid {{accent}}; padding: 0 10px; }
+QPushButton[variant="ghost"]:disabled { background: transparent; color: {{text.muted}}; }
+
+QPushButton[variant="icon"] {
+    background: transparent;
+    border: none;
+    min-height: 32px; max-height: 32px;
+    min-width: 32px;  max-width: 32px;
+    padding: 0;
+}
+QPushButton[variant="icon"]:hover   { background: {{bg.hover}}; }
+QPushButton[variant="icon"]:pressed { background: {{bg.sunken}}; }
+QPushButton[variant="icon"]:focus   { border: 2px solid {{accent}}; }
+
+QPushButton[variant="chip"] {
+    min-height: 26px;
+    padding: 0 10px;
+    font-size: 9pt;
+    color: {{text.secondary}};
+    border: 1px solid {{border.subtle}};
+}
+QPushButton[variant="chip"]:hover   { color: {{text.primary}}; border-color: {{border.strong}}; }
+QPushButton[variant="chip"]:checked {
+    background: {{accent.subtle}};
+    color: {{accent}};
+    border-color: {{accent.border}};
+    font-weight: 600;
+}
+QPushButton[variant="chip"]:focus   { border: 2px solid {{accent}}; padding: 0 9px; }
+
+QPushButton[variant="danger"] { color: {{danger}}; }
+QPushButton[variant="danger"]:hover { background: {{danger.bg}}; }
+
+/* ---------- Inputs ---------- */
+QLineEdit, QSpinBox, QComboBox {
+    background: {{bg.surface}};
+    color: {{text.primary}};
+    border: 1px solid {{border.strong}};
+    border-radius: 6px;
+    min-height: 30px;
+    padding: 0 9px;
+    selection-background-color: {{accent.subtle}};
+    selection-color: {{text.primary}};
+}
+QLineEdit:hover, QSpinBox:hover, QComboBox:hover { border-color: {{text.muted}}; }
+QLineEdit:focus, QSpinBox:focus, QComboBox:focus { border: 2px solid {{accent}}; padding: 0 8px; }
+QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled {
+    background: {{bg.sunken}};
+    color: {{text.muted}};
+    border-color: {{border.subtle}};
+}
+QLineEdit[state="error"], QSpinBox[state="error"] { border: 1px solid {{danger}}; }
+QComboBox::drop-down { border: none; width: 24px; }
+QComboBox QAbstractItemView {
+    background: {{bg.surface}};
+    border: 1px solid {{border.subtle}};
+    selection-background-color: {{accent.subtle}};
+    selection-color: {{accent}};
+    outline: none;
+}
+
+/* ---------- Slider ---------- */
+QSlider { min-height: 20px; }
+QSlider::groove:horizontal { height: 4px; background: {{bg.sunken}}; border-radius: 2px; }
+QSlider::sub-page:horizontal { background: {{accent}}; border-radius: 2px; }
+QSlider::handle:horizontal {
+    width: 12px; height: 12px;
+    margin: -6px 0;
+    background: {{bg.surface}};
+    border: 2px solid {{accent}};
+    border-radius: 8px;
+}
+QSlider::handle:horizontal:hover { background: {{accent.subtle}}; }
+QSlider::sub-page:horizontal:disabled { background: {{border.strong}}; }
+QSlider::handle:horizontal:disabled { border-color: {{border.strong}}; }
+
+/* ---------- Segmented control ---------- */
+QFrame#Segmented { background: {{bg.sunken}}; border: none; border-radius: 6px; }
+QFrame#Segmented QPushButton {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    min-height: 26px;
+    padding: 0 6px;
+    color: {{text.secondary}};
+    font-weight: 500;
+}
+QFrame#Segmented QPushButton:hover   { color: {{text.primary}}; }
+QFrame#Segmented QPushButton:checked {
+    background: {{bg.surface}};
+    border: 1px solid {{border.subtle}};
+    color: {{text.primary}};
+    font-weight: 600;
+}
+QFrame#Segmented QPushButton:focus { border: 2px solid {{accent}}; }
+
+/* ---------- Drop zone ---------- */
+QFrame#DropZone {
+    background: {{bg.sunken}};
+    border: 2px dashed {{border.strong}};
+    border-radius: 10px;
+}
+QFrame#DropZone[state="drag"] {
+    background: {{accent.subtle}};
+    border: 2px dashed {{accent}};
+}
+
+/* ---------- Status banner ---------- */
+QFrame#Banner { border: none; border-radius: 6px; background: {{info.bg}}; }
+QFrame#Banner[kind="success"] { background: {{success.bg}}; }
+QFrame#Banner[kind="warning"] { background: {{warning.bg}}; }
+QFrame#Banner[kind="danger"]  { background: {{danger.bg}}; }
+QFrame#Banner QLabel { font-size: 9.5pt; color: {{info}}; }
+QFrame#Banner[kind="success"] QLabel { color: {{success}}; }
+QFrame#Banner[kind="warning"] QLabel { color: {{warning}}; }
+QFrame#Banner[kind="danger"]  QLabel { color: {{danger}}; }
+
+/* ---------- Toast ---------- */
+QFrame#Toast {
+    background: {{bg.surface}};
+    border: 1px solid {{border.subtle}};
+    border-left: 4px solid {{info}};
+    border-radius: 10px;
+}
+QFrame#Toast[kind="success"] { border-left-color: {{success}}; }
+QFrame#Toast[kind="warning"] { border-left-color: {{warning}}; }
+QFrame#Toast[kind="danger"]  { border-left-color: {{danger}}; }
+
+/* ---------- Result stats ---------- */
+QFrame#Stats { background: {{bg.sunken}}; border: none; border-radius: 10px; }
+
+/* ---------- Home tool card ---------- */
+QFrame#ToolCard {
+    background: {{bg.surface}};
+    border: 1px solid {{border.subtle}};
+    border-radius: 14px;
+}
+QFrame#ToolCard:hover { border: 1px solid {{accent.border}}; }
+QFrame#ToolCardIcon { background: {{accent.subtle}}; border: none; border-radius: 10px; }
