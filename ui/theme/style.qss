@@ -271,3 +271,25 @@ QFrame#ToolCard {
 }
 QFrame#ToolCard:hover { border: 1px solid {{accent.border}}; }
 QFrame#ToolCardIcon { background: {{accent.subtle}}; border: none; border-radius: 10px; }
+
+/* ---------- Menus ---------- */
+QMenu {
+    background: {{bg.surface}};
+    border: 1px solid {{border.subtle}};
+    border-radius: 8px;
+    padding: 4px;
+}
+QMenu::item { padding: 6px 16px 6px 12px; border-radius: 4px; color: {{text.primary}}; }
+QMenu::item:selected { background: {{bg.hover}}; }
+QMenu::item:disabled { color: {{text.muted}}; }
+QMenu::separator { height: 1px; background: {{border.subtle}}; margin: 4px 8px; }
+
+/* ---------- Page grid (Images → PDF); cards are painted by PageCardDelegate ---------- */
+QListWidget#PageGrid {
+    background: {{bg.sunken}};
+    border: none;
+    border-radius: 6px;
+    outline: none;
+    padding: 8px;
+}
+QListWidget#PageGrid[state="drag"] { background: {{accent.subtle}}; }

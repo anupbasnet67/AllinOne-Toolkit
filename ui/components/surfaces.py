@@ -129,16 +129,23 @@ class ImageWell(DropSurface):
 
 
 class DropZone(QFrame):
-    """Empty-state drop target with a browse button (DESIGN.md §7.5)."""
+    """Empty-state drop target with a browse button (DESIGN.md §7.5).
+
+    Single mode emits file_selected(path); multiple mode emits files_selected([paths]).
+    """
 
     file_selected = Signal(str)
+    files_selected = Signal(list)
 
-    def __init__(self, title="Drop an image here", parent=None):
+    def __init__(self, title="Drop an image here", multiple=False, file_filter=IMAGE_FILTER,
+                 formats_label=SUPPORTED_LABEL, parent=None):
         super().__init__(parent)
         self.setObjectName("DropZone")
         self.setAcceptDrops(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.title_text = title
+        self.multiple = multiple
+        self.file_filter = file_filter
 
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
@@ -153,18 +160,24 @@ class DropZone(QFrame):
         or_label = label("or", "caption")
         or_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(or_label)
-        browse = button("Browse files", "secondary", "folder", "Open an image (Ctrl+O)")
+        browse = button("Browse files", "secondary", "folder",
+                        "Choose images (Ctrl+O)" if multiple else "Open an image (Ctrl+O)")
         browse.clicked.connect(self.browse)
         layout.addWidget(browse, 0, Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(4)
-        formats = label(SUPPORTED_LABEL, "caption")
+        formats = label(formats_label, "caption")
         formats.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(formats)
         layout.addStretch(1)
         self._set_drag(False)
 
     def browse(self):
-        path, _ = QFileDialog.getOpenFileName(self.window(), "Open image", "", IMAGE_FILTER)
+        if self.multiple:
+            paths, _ = QFileDialog.getOpenFileNames(self.window(), "Choose images", "", self.file_filter)
+            if paths:
+                self.files_selected.emit(paths)
+            return
+        path, _ = QFileDialog.getOpenFileName(self.window(), "Open image", "", self.file_filter)
         if path:
             self.file_selected.emit(path)
 
@@ -188,9 +201,12 @@ class DropZone(QFrame):
 
     def dropEvent(self, event):
         self._set_drag(False)
-        urls = event.mimeData().urls()
-        if urls:
-            self.file_selected.emit(urls[0].toLocalFile())
+        paths = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
+        if paths:
+            if self.multiple:
+                self.files_selected.emit(paths)
+            else:
+                self.file_selected.emit(paths[0])
             event.acceptProposedAction()
 
 
