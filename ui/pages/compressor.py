@@ -3,15 +3,32 @@
 import os
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, QTimer, Signal
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QSpinBox, QWidget
 
-from apps.image_compressor.compressor_logic import ImageProcessor
+from apps.image_compressor.compressor_logic import HEIF_SUPPORTED, ImageProcessor
 from ui.components import (
     DropZone, ImageWell, ResultStats, ToolPage, button, describe_image, format_bytes, label,
 )
 
 PRESETS_KB = (100, 250, 500, 1024)
+FORMATS_LABEL = "PNG, JPG, JPEG, WebP" + (", HEIC" if HEIF_SUPPORTED else "")
+FORMATS_TEXT = "PNG, JPG, WebP" + (" or HEIC" if HEIF_SUPPORTED else "")
+
+
+def load_preview(processor, path):
+    """Pixmap for the preview. Qt can't decode HEIC, so fall back to Pillow (which can, with pillow-heif)."""
+    if not processor.is_valid(path):
+        return QPixmap()
+    pixmap = QPixmap(path)
+    if not pixmap.isNull():
+        return pixmap
+    try:
+        img = processor.load(path)
+    except Exception:
+        return QPixmap()
+    image = QImage(img.tobytes(), img.width, img.height, img.width * 3, QImage.Format.Format_RGB888)
+    return QPixmap.fromImage(image.copy())  # copy: the bytes buffer is temporary
 
 
 class _Signals(QObject):
@@ -45,7 +62,8 @@ class CompressorPage(ToolPage):
         self._busy = False
 
         # Workspace: drop zone (empty) ↔ preview (loaded)
-        self.drop_zone = DropZone()
+        file_filter = "Images (" + " ".join(f"*{ext}" for ext in self.processor.supported_formats) + ")"
+        self.drop_zone = DropZone(file_filter=file_filter, formats_label=FORMATS_LABEL)
         self.drop_zone.file_selected.connect(self.load_image)
         self.preview = ImageWell()
         self.preview.file_dropped.connect(self.load_image)
@@ -114,10 +132,10 @@ class CompressorPage(ToolPage):
     def load_image(self, path):
         if self._busy:
             return
-        pixmap = QPixmap(path) if self.processor.is_valid(path) else QPixmap()
+        pixmap = load_preview(self.processor, path)
         if pixmap.isNull():
             self.inspector.banner.show_message(
-                "danger", "Couldn't open this file. Try a PNG, JPG or WebP image.")
+                "danger", f"Couldn't open this file. Try a {FORMATS_TEXT} image.")
             return
         self.current_path = path
         self.preview.set_pixmap(pixmap)

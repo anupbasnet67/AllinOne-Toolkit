@@ -4,6 +4,15 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageOps
 
+try:  # optional: iPhone HEIC/HEIF photos (pip install pillow-heif)
+    import pillow_heif
+
+    pillow_heif.register_heif_opener()
+    HEIF_SUPPORTED = True
+except ImportError:
+    HEIF_SUPPORTED = False
+
+HEIF_EXTENSIONS = (".heic", ".heif")
 MIN_QUALITY = 5
 MAX_QUALITY = 95
 
@@ -23,7 +32,7 @@ class ImageProcessor:
     """JPEG compression helpers, shared by the Image Compressor and Images → PDF tools."""
 
     def __init__(self):
-        self.supported_formats = (".png", ".jpg", ".jpeg", ".webp")
+        self.supported_formats = (".png", ".jpg", ".jpeg", ".webp") + (HEIF_EXTENSIONS if HEIF_SUPPORTED else ())
 
     def is_valid(self, file_path):
         return file_path.lower().endswith(self.supported_formats)
