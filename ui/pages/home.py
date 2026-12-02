@@ -40,5 +40,7 @@ class HomePage(QWidget):
             tool_card = ToolCard(tool.name, tool.description, tool_illustration(tool))
             tool_card.clicked.connect(lambda i=index: self.open_tool.emit(i))
             grid.addWidget(tool_card, index // self.COLUMNS, index % self.COLUMNS)
+        for column in range(self.COLUMNS):
+            grid.setColumnStretch(column, 1)  # equal-width cards regardless of their text
         root.addLayout(grid)
         root.addStretch(1)
