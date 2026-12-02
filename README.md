@@ -1,6 +1,6 @@
 # All-in-One Toolkit 🛠️
 
-A modular desktop application built with **Python** and **PySide6**. This toolkit is designed as a central hub for various productivity apps, featuring **Images to PDF**, a smart **Image Compressor** and an intuitive **Image Cropper**.
+A modular desktop application built with **Python** and **PySide6**. This toolkit is designed as a central hub for various productivity apps, featuring **Images to PDF**, a **PDF Toolkit**, a smart **Image Compressor** and an intuitive **Image Cropper**.
 
 ## 🖼️ Available Apps
 
@@ -19,6 +19,21 @@ Turn a batch of photos (homework, notes, receipts, scans) into one small, ordere
 * **Page layout**: Letter or A4 (picked from your region) or *Fit image*, with auto/portrait/landscape orientation and margins.
 * **One click**: **Create PDF**, then **Open file** from the notification.
 * Supports JPG, PNG, WebP, BMP, TIFF, GIF and iPhone **HEIC** photos.
+
+---
+
+### PDF Toolkit
+
+Merge PDFs (and photos), put pages in any order, rotate or remove pages, and pull out just the pages you need.
+
+#### ✨ Key Features
+
+* **Merge PDFs and images together**: drop several PDFs and photos at once. Every page shows up as a card, labelled with its file and page number, e.g. *worksheet.pdf · Page 3 of 12*.
+* **Arrange pages**: drag to reorder, *Move to start / end*, *Reverse* or *Original order*, rotate, and remove (with **Undo**).
+* **Extract pages**: select pages (or right-click → *Select all pages from this file*) and **Extract selected** into a new PDF.
+* **No quality loss**: PDF pages are copied as they are, so text stays sharp and selectable. Photos are compressed like in Images to PDF.
+* **Safe**: password-protected and damaged PDFs are skipped with a clear message. PDFs that only restrict editing open fine. You can save over one of the input files.
+* **Estimated output size** shown live.
 
 ---
 
@@ -102,6 +117,7 @@ A versatile image-editing tool for cropping, rotating, resizing, and previewing 
 * **Language:** Python 3.10+
 * **GUI Framework:** [PySide6](https://pypi.org/project/PySide6/)
 * **Image Processing:** [Pillow](https://python-pillow.org/) + [pillow-heif](https://pypi.org/project/pillow-heif/) for HEIC
+* **PDF:** [pypdf](https://pypi.org/project/pypdf/) for merging/rewriting, Qt PDF for page thumbnails
 * **UI:** Code-built PySide6 widgets themed with one token-driven QSS stylesheet (see [`DESIGN.md`](DESIGN.md))
 
 ---
@@ -114,6 +130,7 @@ AllinOne-Toolkit/
 ├── DESIGN.md                # UI design system — read before changing the UI
 ├── apps/                    # tool logic (no widgets)
 │   ├── images_to_pdf/pdf_logic.py
+│   ├── pdf_toolkit/toolkit_logic.py
 │   ├── image_compressor/compressor_logic.py
 │   └── image_cropper/cropper_logic.py
 ├── ui/
@@ -121,7 +138,7 @@ AllinOne-Toolkit/
 │   ├── assets.py            # asset paths + tinted SVG icons
 │   ├── theme/               # tokens.py, style.qss, apply_theme()
 │   ├── components/          # shared widgets (drop zone, inspector, toast, …)
-│   ├── pages/               # home.py, images_to_pdf.py, compressor.py, cropper.py
+│   ├── pages/               # home.py, images_to_pdf.py, pdf_toolkit.py, compressor.py, cropper.py
 │   └── icons/               # line icons (SVG, currentColor)
 ├── icons&images/            # logo and tool illustrations
 └── README.md
@@ -152,6 +169,7 @@ The application requires:
 * PySide6
 * Pillow
 * pillow-heif (iPhone HEIC photos; optional, but recommended)
+* pypdf (PDF Toolkit)
 
 ### 2. Clone the Repository
 
@@ -167,7 +185,7 @@ cd AllinOne-Toolkit
 Install the required Python packages:
 
 ```bash
-pip install PySide6 Pillow pillow-heif
+pip install PySide6 Pillow pillow-heif pypdf
 ```
 
 ### 4. Run the Application
@@ -192,6 +210,14 @@ The application will open with the available tools accessible from the main inte
 4. Arrange the pages: drag cards, use **Sort**, or select and press `Ctrl+←/→`. Rotate or remove with the toolbar buttons.
 5. Optionally choose quality, **Keep PDF under**, **Black & white**, and the page size and margins.
 6. Click **Create PDF**, pick where to save it, then click **Open file**.
+
+### PDF Toolkit
+
+1. Open **PDF Toolkit** from the sidebar.
+2. Drop your PDFs (and any photos) onto the drop area, or click **Browse files**.
+3. Arrange the pages: drag cards, use **Order**, or right-click a page for more options. Rotate or remove pages with the toolbar buttons.
+4. To save everything, click **Create PDF**. To save only some pages, select them and click **Extract selected…**.
+5. Click **Open file** in the notification to check the result.
 
 ### Image Compressor
 
@@ -242,7 +268,7 @@ The toolkit is designed to be expanded with additional productivity applications
 * [x] **Images to PDF**
 * [x] **Image Compressor**
 * [x] **Image Cropper**
-* [ ] **PDF toolkit**: merge, split, reorder and rotate pages
+* [x] **PDF Toolkit**: merge, reorder, rotate, remove and extract pages
 * [ ] **Image converter & resizer**: batch, including HEIC → JPG
 * [ ] **Document scanner**: straighten and clean up photos of paper
 * [ ] **PDF compressor**

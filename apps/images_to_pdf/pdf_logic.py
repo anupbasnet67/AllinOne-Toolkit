@@ -186,6 +186,13 @@ class ImagesToPdfProcessor:
         return b"<FEFF" + text.encode("utf-16-be").hex().upper().encode() + b">"
 
     def write_pdf(self, pages, options, path, title=""):
+        data = self.pdf_bytes(pages, options, title)
+        with open(path, "wb") as handle:
+            handle.write(data)
+        return len(data)
+
+    def pdf_bytes(self, pages, options, title=""):
+        """The PDF as bytes, without touching the disk (the PDF toolkit uses this for image pages)."""
         objects = [b"", b""]  # 1: catalog, 2: page tree (filled in at the end)
 
         def add(body):
@@ -230,10 +237,7 @@ class ImagesToPdfProcessor:
             out.write(b"%010d 00000 n \n" % offset)
         out.write(b"trailer\n<< /Size %d /Root 1 0 R /Info %d 0 R >>\nstartxref\n%d\n%%%%EOF\n"
                   % (len(objects) + 1, info_id, xref))
-        data = out.getvalue()
-        with open(path, "wb") as handle:
-            handle.write(data)
-        return len(data)
+        return out.getvalue()
 
     def create(self, sources, options, path, progress=None):
         """Fit the size limit (if any) and write the PDF. Never raises; errors go in the result."""

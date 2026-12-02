@@ -264,7 +264,7 @@ Click opens the tool. Cards go in a responsive grid (gap 16).
   - `bg.surface`, 1px `border.subtle`, radius 10. Hover: `accent.border`. Selected: `accent.subtle` fill and a 2px `accent` border.
   - Thumbnail in a sunken well, with a page-number badge (`overlay.pill`, or `accent` when selected) in the top-left corner.
   - File name (9pt, middle-elided), then a caption: `688 KB · was 4.7 MB`.
-  - Pending: "Compressing…" in the well, or an "Updating…" pill over the old thumbnail while it is being redone.
+  - Pending: the entry's `pending_label` (default "Compressing…"; the PDF Toolkit uses "Loading…" for PDF pages) in the well, or an "Updating…" pill over the old thumbnail while it is being redone.
 - **Input:**
   - Drag to reorder. Drop files from outside to add them.
   - `Ctrl+←/→` moves the selection, `Del` removes it.
@@ -317,6 +317,19 @@ Open a menu from a normal `secondary` button with `menu.exec(...)`. Don't use `s
 - Pages are compressed **when added** (background thread pool), so creating the PDF is near-instant unless a size limit forces another pass. Changing quality, color or rotation re-compresses only the affected pages.
 - After creating: a `success` banner and a toast with **Open file**. The pages stay, so the user can tweak and create again. If the limit is unreachable: a `warning` banner with the smallest size achieved.
 
+### 8.5 PDF Toolkit
+- Workspace: a multi-file drop zone ("Drop PDFs and images here") → page grid (§7.12), where **every page of every file is a card**. The caption reads *file.pdf · Page 3 of 12*, or *Image · 970 KB*.
+- Toolbar: `Add files`, `Order` (menu: *Original order*, *Reverse order*), the "Drag cards to reorder" hint, then rotate ↺ ↻ and remove.
+- Context menu: Move to start/end · *Select all pages from this file* · Extract selected… · Rotate · Remove.
+- Inspector sections:
+  1. **Your PDF**: "5 pages from 3 files", the *Estimated size* `stat`, and the caption "PDF pages are copied as they are…".
+  2. **Selected pages**: selection count (or a how-to-select hint) and a `secondary` "Extract selected…" button.
+  3. **Image pages**, **shown only when images are present**: Quality *Small / Balanced / High*, and Page size *Letter / A4 / Fit image* (default from locale).
+  4. Footer: `ghost` "Clear" and `primary` "Create PDF". The primary button waits only for image compression; PDF thumbnails can still be loading.
+- Rotation is applied at save time with `/Rotate` (lossless). Thumbnails rotate instantly in the UI.
+- Problem files are listed in one banner: `danger` if any PDF was left out (password-protected / invalid), `info` for skipped duplicates or non-PDF files.
+- Suggested names: `Merged.pdf` · `<name>_edited.pdf` (a single source file) · `<name>_pages_2-5.pdf` (extract from one PDF).
+
 ## 9. Interaction & accessibility
 - **Keyboard:** `Ctrl+O` open, `Ctrl+S` save/compress, `Ctrl+R` reset, `Ctrl+B` toggle sidebar, `Ctrl+1..9` switch tools. Show shortcuts in tooltips.
 - **Focus:** every focusable control shows a 2px `accent` focus border. Tab order follows the visual order (top → bottom in the inspector).
@@ -342,6 +355,8 @@ ui/
     basics.py        # label(text, role), button(text, variant, icon_name), card(), format_bytes()
     surfaces.py      # DropZone, DropSurface, ImageWell, draw_checker(), fit_rect()
     controls.py      # Inspector, SegmentedControl, StatusBanner, Toast, ResultStats, ToolCard
+    page_grid.py     # PageGrid + PageCardDelegate (§7.12)
+    jobs.py          # JobRunner: run functions on a thread pool, results on the UI thread
     tool_page.py     # ToolPage base class (§6 template + toast + notify_saved())
   pages/             # home.py, compressor.py, cropper.py
   icons/             # *.svg line icons (stroke="currentColor")
@@ -371,7 +386,7 @@ Rules for the agent:
 
 ## 11. Status
 
-The redesign in this document is implemented (Home, Images to PDF, Image Compressor, Image Cropper).
+The redesign in this document is implemented (Home, Images to PDF, PDF Toolkit, Image Compressor, Image Cropper).
 The old Qt Designer files (`firstQT.ui`, `ui_all_in_one.py`, `resources*`, `app_main.py`) were removed;
 everything is now built in code under `ui/`. Not yet built: the optional Dusk theme toggle,
 and a Settings page.
