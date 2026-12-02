@@ -17,7 +17,7 @@ class PageCardDelegate(QStyledItemDelegate):
     """Paints one page: thumbnail, page-number badge, file name and size line.
 
     `lookup(page_id)` returns an object with .thumb (QPixmap or None), .name, .detail
-    and .pending (bool).
+    and .pending (bool), and optionally .pending_label (default "Compressing…").
     """
 
     def __init__(self, lookup, parent=None):
@@ -66,7 +66,8 @@ class PageCardDelegate(QStyledItemDelegate):
                 painter.setPen(color("text.secondary"))
                 painter.drawText(pill, Qt.AlignmentFlag.AlignCenter, "Updating…")
             else:
-                painter.drawText(thumb_area, Qt.AlignmentFlag.AlignCenter, "Compressing…")
+                painter.drawText(thumb_area, Qt.AlignmentFlag.AlignCenter,
+                                 getattr(entry, "pending_label", "Compressing…"))
 
         # page number badge
         number = str(index.row() + 1)
