@@ -12,11 +12,12 @@ from ui.pages.compressor import CompressorPage
 from ui.pages.cropper import CropperPage
 from ui.pages.home import HomePage
 from ui.pages.images_to_pdf import ImagesToPdfPage
+from ui.pages.pdf_filler import PdfFillerPage
 from ui.pages.pdf_toolkit import PdfToolkitPage
 from ui.theme import repolish
 
 # Register tools here; sidebar, home cards and shortcuts are generated from this list.
-TOOLS = [ImagesToPdfPage, PdfToolkitPage, CompressorPage, CropperPage]
+TOOLS = [ImagesToPdfPage, PdfToolkitPage, PdfFillerPage, CompressorPage, CropperPage]
 
 
 class Sidebar(QFrame):

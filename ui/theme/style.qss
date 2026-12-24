@@ -293,3 +293,10 @@ QListWidget#PageGrid {
     padding: 8px;
 }
 QListWidget#PageGrid[state="drag"] { background: {{accent.subtle}}; }
+
+/* Fill PDF page view (DESIGN.md §8.6) */
+QGraphicsView#FillView { background: {{bg.sunken}}; border: none; border-radius: 6px; }
+
+/* Signature dialog (DESIGN.md §7.14) */
+QLabel#SignaturePreview { background: white; border: 1px solid {{border.strong}}; border-radius: 8px; color: {{text.muted}}; }
+QLabel#SignatureThumb { background: white; border: 1px solid {{border.subtle}}; border-radius: 6px; }
