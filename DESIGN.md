@@ -194,7 +194,7 @@ Height 36 (primary) / 32 (others), padding 0 16px, radius 6, `body` semibold for
 medium for others. Icon + label gap 8px. **Do not move padding on press.** Disable the
 primary button until its inputs are valid (e.g. no image loaded → Compress disabled).
 
-### 7.2 Inputs (QLineEdit, QSpinBox, QComboBox)
+### 7.2 Inputs (QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox)
 - Height 32, radius 6, `bg.surface`, 1px `border.strong`, padding 0 10px, `text.primary`.
 - Hover: border `text.muted`. Focus: 2px `accent` border (shrink padding by 1px so the text doesn't jump).
 - Invalid: property `state="error"` sets border `danger` and shows a caption below in `danger` with an icon.
@@ -322,12 +322,16 @@ Open a menu from a normal `secondary` button with `menu.exec(...)`. Don't use `s
 - Toolbar: `Add files`, `Order` (menu: *Original order*, *Reverse order*), the "Drag cards to reorder" hint, then rotate ↺ ↻ and remove.
 - Context menu: Move to start/end · *Select all pages from this file* · Extract selected… · Rotate · Remove.
 - Inspector sections:
-  1. **Your PDF**: "5 pages from 3 files", the *Estimated size* `stat`, and the caption "PDF pages are copied as they are…".
-  2. **Selected pages**: selection count (or a how-to-select hint) and a `secondary` "Extract selected…" button.
-  3. **Image pages**, **shown only when images are present**: Quality *Small / Balanced / High*, and Page size *Letter / A4 / Fit image* (default from locale).
-  4. Footer: `ghost` "Clear" and `primary` "Create PDF". The primary button waits only for image compression; PDF thumbnails can still be loading.
+  1. **Your PDF**: "5 pages from 3 files", the *Estimated size* `stat`, and a caption note under it that depends on the size limit:
+     - No limit: "PDF pages are copied as they are…", or, above 10 MB, a suggestion to pick a limit because many upload sites stop at 10 MB. This is a quiet hint, never a dialog.
+     - With a limit: *already under* · *will be compressed to fit* · *compressed a lot, photos look softer* · *very small for this many photos, may not fit* · *mostly text, may not fit*. The wording is honest and based on how much of the file is images.
+  2. **File size**: "Keep PDF under", a 3-column segmented control *Original / 1 MB / 2 MB / 5 MB / 10 MB / Custom* (default *Original*). *Custom* reveals a `QDoubleSpinBox` with an " MB" suffix. A caption explains that only photos and scans are compressed. The limit applies to both Create PDF and Extract selected.
+  3. **Selected pages**: selection count (or a how-to-select hint) and a `secondary` "Extract selected…" button.
+  4. **Image pages**, **shown only when images are present**: Quality *Small / Balanced / High*, and Page size *Letter / A4 / Fit image* (default from locale).
+  5. Footer: `ghost` "Clear" and `primary` "Create PDF". The primary button waits only for image compression; PDF thumbnails can still be loading.
 - Rotation is applied at save time with `/Rotate` (lossless). Thumbnails rotate instantly in the UI.
 - Problem files are listed in one banner: `danger` if any PDF was left out (password-protected / invalid), `info` for skipped duplicates or non-PDF files.
+- Saving with a limit: the primary button shows "Saving… 3/12", then "Compressing… 40%". On success the banner reads "Saved 12 pages · 1.8 MB, down from 9.6 MB." If the limit is unreachable, a `warning` banner gives the smallest size achieved and why (text, fonts and drawings can't be compressed without blurring them).
 - Suggested names: `Merged.pdf` · `<name>_edited.pdf` (a single source file) · `<name>_pages_2-5.pdf` (extract from one PDF).
 
 ## 9. Interaction & accessibility

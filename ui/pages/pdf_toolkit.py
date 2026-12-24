@@ -1,7 +1,8 @@
 """PDF Toolkit page (DESIGN.md §8.5).
 
 Drop PDFs and images → every page becomes a card → reorder / rotate / remove →
-Create PDF (all pages) or Extract selected pages. PDF pages are copied unchanged.
+Create PDF (all pages) or Extract selected pages. PDF pages are copied unchanged; an optional
+size limit recompresses only the photos and scans inside them.
 """
 
 import itertools
@@ -11,7 +12,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import QLocale, QSize, QThread, QThreadPool, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap, QTransform
 from PySide6.QtPdf import QPdfDocument
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QMenu, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDoubleSpinBox, QFileDialog, QHBoxLayout, QMenu, QVBoxLayout, QWidget
 
 from apps.images_to_pdf.pdf_logic import THUMB_SIZE, PdfOptions, natural_key
 from apps.image_compressor.compressor_logic import HEIF_SUPPORTED
@@ -27,6 +28,10 @@ FILE_FILTER = ("PDFs and images (" + " ".join(f"*{e}" for e in PDF_EXTENSIONS + 
 FORMATS_LABEL = "PDF, plus images: JPG, PNG, WebP" + (", HEIC" if HEIF_SUPPORTED else "") + "…"
 QUALITY = [("Small", "small"), ("Balanced", "balanced"), ("High", "high")]
 PAGE_SIZES = [("Letter", "letter"), ("A4", "a4"), ("Fit image", "fit")]
+CUSTOM = "custom"
+LIMITS = [("Original", None), ("1 MB", 1), ("2 MB", 2), ("5 MB", 5), ("10 MB", 10), ("Custom", CUSTOM)]
+LARGE_FILE = 10 * 1024 * 1024  # many upload portals stop here
+MB = 1024 * 1024
 
 
 @dataclass
@@ -84,15 +89,15 @@ def _default_page_size():
 
 class PdfToolkitPage(ToolPage):
     name = "PDF Toolkit"
-    subtitle = "Merge PDFs and images, reorder, rotate or remove pages, and extract the ones you need."
-    description = "Merge, reorder, rotate, remove and extract PDF pages. Mix in photos too."
+    subtitle = "Merge PDFs and images, arrange pages, extract the ones you need, and shrink to fit upload limits."
+    description = "Merge, reorder and extract PDF pages, then shrink to a size limit."
     icon_name = "files"
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.processor = PdfToolkitProcessor()
         self.entries = {}
-        self.page_counts = {}  # pdf path → page count
+        self.infos = {}  # pdf path → PdfInfo
         self._thumbs = {}  # (path, index) → QImage, kept even for removed pages (undo)
         self._ids = itertools.count(1)
         self._files = itertools.count(1)
@@ -166,8 +171,27 @@ class PdfToolkitPage(ToolPage):
         self.estimate = label("—", "stat")
         size_box.addWidget(self.estimate)
         summary.body.addLayout(size_box)
-        summary.body.addWidget(label("PDF pages are copied as they are, so text stays sharp and selectable.",
-                                     "caption", word_wrap=True))
+        self.estimate_note = label("", "caption", word_wrap=True)
+        summary.body.addWidget(self.estimate_note)
+
+        file_size = self.inspector.add_section("File size")
+        file_size.body.addWidget(label("Keep PDF under", "label"))
+        self.limit_control = SegmentedControl([n for n, _ in LIMITS], columns=3)
+        self.limit_control.changed.connect(self._limit_changed)
+        file_size.body.addWidget(self.limit_control)
+        self.custom_limit = QDoubleSpinBox()
+        self.custom_limit.setRange(0.1, 500)
+        self.custom_limit.setDecimals(1)
+        self.custom_limit.setSingleStep(0.5)
+        self.custom_limit.setValue(3)
+        self.custom_limit.setSuffix(" MB")
+        self.custom_limit.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.custom_limit.setToolTip("Largest file size you want, in MB")
+        self.custom_limit.valueChanged.connect(self._refresh)
+        self.custom_limit.hide()
+        file_size.body.addWidget(self.custom_limit)
+        file_size.body.addWidget(label("Only photos and scans are compressed. Text stays sharp and selectable.",
+                                       "caption", word_wrap=True))
 
         selection = self.inspector.add_section("Selected pages")
         self.selection_text = label("", "caption", word_wrap=True)
@@ -222,7 +246,7 @@ class PdfToolkitPage(ToolPage):
                 except PdfOpenError as error:
                     problems.append(f"{os.path.basename(path)} {error}")
                     continue
-                self._add_pdf(path, info.page_count)
+                self._add_pdf(info)
             elif is_image(path) and os.path.isfile(path):
                 self._add_image(path)
             else:
@@ -250,8 +274,9 @@ class PdfToolkitPage(ToolPage):
         self.grid.add_page(entry.id)
         return entry
 
-    def _add_pdf(self, path, count):
-        self.page_counts[path] = count
+    def _add_pdf(self, info):
+        path, count = info.path, info.page_count
+        self.infos[path] = info
         sequence = next(self._files)
         for index in range(count):
             self._new_entry(path=path, index=index, page_count=count, order_key=(sequence, index))
@@ -304,6 +329,16 @@ class PdfToolkitPage(ToolPage):
                 self._prepare_image(entry)
         self.grid.refresh()
         self._refresh()
+
+    def _limit_changed(self, *_):
+        self.custom_limit.setVisible(LIMITS[self.limit_control.current()][1] == CUSTOM)
+        self._refresh()
+
+    def limit_bytes(self):
+        value = LIMITS[self.limit_control.current()][1]
+        if value == CUSTOM:
+            return int(self.custom_limit.value() * MB)
+        return value * MB if value else None
 
     # ----- arranging -----
     def ordered(self, ids=None):
@@ -426,9 +461,15 @@ class PdfToolkitPage(ToolPage):
         self._busy = True
         self.inspector.banner.hide()
         self._refresh()
-        self.jobs.start(self.processor.build, refs, path, options,
-                        on_progress=lambda done, total: self.create_button.setText(f" Saving… {done}/{total}"),
-                        on_done=self._on_saved)
+        self.jobs.start(self.processor.build, refs, path, options, max_bytes=self.limit_bytes(),
+                        on_progress=self._on_save_progress, on_done=self._on_saved)
+
+    def _on_save_progress(self, stage, counts):
+        done, total = counts
+        if stage == "shrink":
+            self.create_button.setText(f" Compressing… {round(100 * done / total)}%")
+        else:
+            self.create_button.setText(f" Saving… {done}/{total}")
 
     def _on_saved(self, result, error):
         self._busy = False
@@ -437,7 +478,18 @@ class PdfToolkitPage(ToolPage):
             self.inspector.banner.show_message("danger", f"Couldn’t save the PDF: {error or result.error}")
             return
         message = f"{result.pages} page{'s' if result.pages > 1 else ''} · {format_bytes(result.size)}"
-        self.inspector.banner.show_message("success", f"Saved {message}.")
+        shrunk = result.size < result.original_size
+        if not result.reached:
+            self.inspector.banner.show_message(
+                "warning",
+                f"Couldn’t get under {format_bytes(result.max_bytes)}. The smallest possible is "
+                f"{format_bytes(result.size)}, so that’s what was saved. Most of what’s left is text, fonts "
+                f"and drawings, which can’t be compressed without making them blurry.")
+        elif shrunk:
+            self.inspector.banner.show_message(
+                "success", f"Saved {message}, down from {format_bytes(result.original_size)}.")
+        else:
+            self.inspector.banner.show_message("success", f"Saved {message}.")
         self.notify_saved(result.path, message, open_file=True)
 
     # ----- state → UI -----
@@ -453,11 +505,14 @@ class PdfToolkitPage(ToolPage):
             self.page_count.setText(f"{count} page{'s' if count > 1 else ''} from {files} file{'s' if files > 1 else ''}")
             refs = [PageRef(p.path, p.index, image=p.image) for p in pages if p.kind == "pdf" or p.image]
             waiting = any(p.kind == "image" and p.pending for p in pages)
-            estimate = self.processor.estimate(refs, self.page_counts)
+            estimate, image_part = self.processor.estimate(refs, self.infos)
             self.estimate.setText(("≈ " if waiting else "") + format_bytes(estimate))
+            self.estimate_note.setText(self._size_note(estimate, image_part))
+            self.estimate_note.setVisible(bool(self.estimate_note.text()))
         else:
             self.page_count.setText("No pages yet")
             self.estimate.setText("—")
+            self.estimate_note.hide()
 
         selected = self.ordered(self.grid.selected_ids())
         if selected:
@@ -473,8 +528,29 @@ class PdfToolkitPage(ToolPage):
         self.clear_button.setEnabled(bool(count) and not self._busy)
         self.order_button.setEnabled(count > 1 and not self._busy)
         self.grid.setEnabled(not self._busy)
-        for control in (self.quality_control, self.size_control):
+        for control in (self.quality_control, self.size_control, self.limit_control, self.custom_limit):
             control.setEnabled(not self._busy)
         has_selection = bool(selected) and not self._busy
         for widget in (self.rotate_left, self.rotate_right, self.remove_button):
             widget.setEnabled(has_selection)
+
+    def _size_note(self, estimate, image_part):
+        limit = self.limit_bytes()
+        if limit is None:
+            if estimate > LARGE_FILE:
+                return ("That’s a large file. Many upload sites stop at 10 MB, so pick a limit under "
+                        "File size to shrink it.")
+            return "PDF pages are copied as they are, so text stays sharp and selectable."
+        target = format_bytes(limit)
+        outlook = self.processor.limit_outlook(estimate, image_part, limit)
+        if outlook == "met":
+            return f"Already under {target}, so nothing needs compressing."
+        if outlook == "text":
+            return (f"This is mostly text and drawings, which can’t be compressed, so it may not get under "
+                    f"{target}. It’ll be made as small as possible.")
+        if outlook == "tight":
+            return (f"{target} is very small for this many photos and scans. It’ll be made as small as "
+                    "possible, but may not fit.")
+        if outlook == "soft":
+            return f"Photos and scans will be compressed a lot to fit under {target}, so they’ll look softer."
+        return f"Photos and scans will be compressed to fit under {target} when you save."
