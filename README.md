@@ -24,7 +24,7 @@ Turn a batch of photos (homework, notes, receipts, scans) into one small, ordere
 
 ### PDF Toolkit
 
-Merge PDFs (and photos), put pages in any order, rotate or remove pages, and pull out just the pages you need.
+Merge PDFs (and photos), put pages in any order, rotate or remove pages, pull out just the pages you need, and shrink the result to fit an upload limit.
 
 #### ✨ Key Features
 
@@ -33,7 +33,8 @@ Merge PDFs (and photos), put pages in any order, rotate or remove pages, and pul
 * **Extract pages**: select pages (or right-click → *Select all pages from this file*) and **Extract selected** into a new PDF.
 * **No quality loss**: PDF pages are copied as they are, so text stays sharp and selectable. Photos are compressed like in Images to PDF.
 * **Safe**: password-protected and damaged PDFs are skipped with a clear message. PDFs that only restrict editing open fine. You can save over one of the input files.
-* **Estimated output size** shown live.
+* **Fit a size limit**: choose *Keep PDF under* 1, 2, 5 or 10 MB, or a custom size, before saving. Only the photos and scans inside the PDF are recompressed, so text stays sharp and selectable. If a limit can't be reached (a mostly-text PDF), the smallest possible version is saved and the app says so.
+* **Estimated output size** shown live, with a hint when the file is too big for typical upload sites.
 
 ---
 
@@ -130,7 +131,7 @@ AllinOne-Toolkit/
 ├── DESIGN.md                # UI design system — read before changing the UI
 ├── apps/                    # tool logic (no widgets)
 │   ├── images_to_pdf/pdf_logic.py
-│   ├── pdf_toolkit/toolkit_logic.py
+│   ├── pdf_toolkit/         # toolkit_logic.py, shrink_logic.py (size limit)
 │   ├── image_compressor/compressor_logic.py
 │   └── image_cropper/cropper_logic.py
 ├── ui/
@@ -143,17 +144,6 @@ AllinOne-Toolkit/
 ├── icons&images/            # logo and tool illustrations
 └── README.md
 ```
-
------------------------- | ---------------------------------------------------------- |
-| `main.py`                | Application entry point                                    |
-| `app_main.py`            | Main application controller, UI events, and navigation     |
-| `ui_all_in_one.py`       | Compiled Qt Designer UI file                               |
-| `resources_rc.py`        | Compiled Qt resource file containing application resources |
-| `apps/image_compressor/` | Image Compressor application module                        |
-| `compressor_logic.py`    | Backend logic for image compression                        |
-| `apps/image_cropper/`    | Image Cropper application module                           |
-| `cropper_logic.py`       | Backend logic for image cropping and image manipulation    |
-| `README.md`              | Project documentation                                      |
 
 ---
 
@@ -216,8 +206,9 @@ The application will open with the available tools accessible from the main inte
 1. Open **PDF Toolkit** from the sidebar.
 2. Drop your PDFs (and any photos) onto the drop area, or click **Browse files**.
 3. Arrange the pages: drag cards, use **Order**, or right-click a page for more options. Rotate or remove pages with the toolbar buttons.
-4. To save everything, click **Create PDF**. To save only some pages, select them and click **Extract selected…**.
-5. Click **Open file** in the notification to check the result.
+4. Need a smaller file for an upload? Pick a size under **File size → Keep PDF under**.
+5. To save everything, click **Create PDF**. To save only some pages, select them and click **Extract selected…**.
+6. Click **Open file** in the notification to check the result.
 
 ### Image Compressor
 
@@ -268,10 +259,9 @@ The toolkit is designed to be expanded with additional productivity applications
 * [x] **Images to PDF**
 * [x] **Image Compressor**
 * [x] **Image Cropper**
-* [x] **PDF Toolkit**: merge, reorder, rotate, remove and extract pages
+* [x] **PDF Toolkit**: merge, reorder, rotate, remove and extract pages, and shrink to a size limit
 * [ ] **Image converter & resizer**: batch, including HEIC → JPG
 * [ ] **Document scanner**: straighten and clean up photos of paper
-* [ ] **PDF compressor**
 * [ ] **Word & character counter**, **QR code generator**
 
 ---
