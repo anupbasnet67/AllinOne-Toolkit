@@ -277,6 +277,14 @@ Open a menu from a normal `secondary` button with `menu.exec(...)`. Don't use `s
 
 ---
 
+### 7.14 Signature dialog
+`SignatureDialog` (`ui/components/signature.py`), the only custom dialog:
+- Title "Add your signature", a caption saying it's saved only on this computer, and a *Draw / Upload photo* segmented control.
+- **Draw:** `SignaturePad` is a white "paper" area (radius 8, `border.strong`) with a signing line and a small × at 72% height. A muted placeholder reads "Sign here with your mouse, touchpad or pen". Strokes are drawn in black ink.
+- **Upload photo:** a white preview (`#SignaturePreview`), "Choose photo…", and a caption explaining that the paper is removed automatically. Problems go in a `StatusBanner` inside the dialog: `warning` for "no signature found", `danger` for an unreadable file.
+- Footer: `ghost` Clear (draw mode only), `secondary` Cancel, and `primary` "Use signature", which stays disabled until there is a signature.
+- `signature_pixmap(signature, w, h, ink)` renders previews, such as the inspector thumbnail (`#SignatureThumb`).
+
 ## 8. Page specs
 
 ### 8.1 Home
@@ -334,6 +342,29 @@ Open a menu from a normal `secondary` button with `menu.exec(...)`. Don't use `s
 - Saving with a limit: the primary button shows "Saving… 3/12", then "Compressing… 40%". On success the banner reads "Saved 12 pages · 1.8 MB, down from 9.6 MB." If the limit is unreachable, a `warning` banner gives the smallest size achieved and why (text, fonts and drawings can't be compressed without blurring them).
 - Suggested names: `Merged.pdf` · `<name>_edited.pdf` (a single source file) · `<name>_pages_2-5.pdf` (extract from one PDF).
 
+### 8.6 Fill PDF
+- Purpose: type on templates (forms, worksheets, applications) without the layout falling apart, as it does when such a PDF is opened in Docs or Word.
+- Workspace: a single-file drop zone ("Drop a PDF to fill in") → a `QGraphicsView` (`#FillView`, `bg.sunken`) showing every page as white paper, stacked vertically with a 24pt gap. Scene units are **PDF points**, so typed text matches the saved PDF 1:1. The view fits the page width by default.
+- Toolbar: `Open PDF`, undo ↶, the hint "Click to type · double-click to edit" (more in its tooltip), then zoom − / % / + and `Fit width`. Ctrl+scroll zooms.
+- Interaction:
+  - A click on empty paper adds the current tool's item. A new text box starts in editing mode.
+  - With the Text tool, **dragging a box** (more than 6px) draws a dashed `accent` rectangle and makes a text area that **wraps** at that width.
+  - Selected text shows a small `accent` bar on its right edge. Dragging the edge sets the wrap width, and does so for single-line text too. Selected signatures show a corner square; dragging it resizes the signature and keeps its shape. Marks have a 10pt invisible margin so these handles are easy to grab.
+  - Clicking elsewhere, or Esc, finishes typing. That click only finishes; it doesn't add another box. An empty box disappears and isn't an undo step.
+  - Drag to move, double-click (or Enter) to edit, Del removes, arrows nudge (Shift = 10pt), Ctrl+Z undoes. Items can't leave their page.
+  - **Snap to blank lines:** text placed near a horizontal underline sits 2pt above it.
+- Added items show a 1.25px `accent` rounded outline when selected or being edited, never Qt's dashed focus box.
+- **Ink is document content, not UI:** black `#111111` or blue `#1A3E9A`, in Arial. These live in the logic module, not in tokens.
+- Existing form fields (fillable PDFs) get a soft `highlight` tint (stronger when focused) with a `border.strong` outline. Text fields are always ready to type into, and Tab/Enter moves to the next field. Checkboxes toggle on click or Space.
+- Inspector sections:
+  1. **Form fields**, shown only for fillable PDFs: counts, a note about fields left to a PDF reader (lists and option buttons), and a `secondary` "Go to first field" button.
+  2. **Click to add**: a 3-column segmented control *Text / Check ✓ / Cross ✗ / Date / Sign*, a caption hint per tool, and *Snap to blank lines* On/Off.
+  3. **Your signature**, shown when *Sign* is chosen or a signature is saved: a white thumbnail in the current ink, a caption, `secondary` "Add signature…" / "Change…", and `ghost` "Forget". Forgetting removes it from this computer; signatures already placed stay.
+  4. **Text style**: Size with `A−` / `A+` around "11 pt", and Ink *Black / Blue*. The caption says whether the style applies to the selection or to what's added next.
+  5. Footer: `ghost` "Clear" (removes everything you added and restores field values, with Undo in a toast) and `primary` "Save PDF".
+- **Signatures:** the first Sign click opens the signature dialog (§7.14), and later clicks place the saved one straight away. A signature is 150pt wide when placed; near a blank line it sits on the line, dipping slightly below it. *Ink* and `A−/A+` apply to it too. It's stored in `QSettings` as JSON (strokes, or an ink mask PNG). In the PDF, drawn signatures become vector paths and photo signatures become a transparent image.
+- Saving: the suggested name is `<name>_filled.pdf`. Success shows a banner and a toast with **Open file**. Opening another PDF with unsaved changes asks first with a standard Discard / Cancel question; this is the only confirm dialog in the app, because losing typed work is costly.
+
 ## 9. Interaction & accessibility
 - **Keyboard:** `Ctrl+O` open, `Ctrl+S` save/compress, `Ctrl+R` reset, `Ctrl+B` toggle sidebar, `Ctrl+1..9` switch tools. Show shortcuts in tooltips.
 - **Focus:** every focusable control shows a 2px `accent` focus border. Tab order follows the visual order (top → bottom in the inspector).
@@ -361,8 +392,9 @@ ui/
     controls.py      # Inspector, SegmentedControl, StatusBanner, Toast, ResultStats, ToolCard
     page_grid.py     # PageGrid + PageCardDelegate (§7.12)
     jobs.py          # JobRunner: run functions on a thread pool, results on the UI thread
+    signature.py     # SignatureDialog, SignaturePad, signature_pixmap() (§7.14)
     tool_page.py     # ToolPage base class (§6 template + toast + notify_saved())
-  pages/             # home.py, compressor.py, cropper.py
+  pages/             # home.py + one file per tool (images_to_pdf, pdf_toolkit, pdf_filler, compressor, cropper)
   icons/             # *.svg line icons (stroke="currentColor")
 ```
 Text styles are set with `label(text, role)` where role is one of `display, title, subtitle,
@@ -390,7 +422,7 @@ Rules for the agent:
 
 ## 11. Status
 
-The redesign in this document is implemented (Home, Images to PDF, PDF Toolkit, Image Compressor, Image Cropper).
+The redesign in this document is implemented (Home, Images to PDF, PDF Toolkit, Fill PDF, Image Compressor, Image Cropper).
 The old Qt Designer files (`firstQT.ui`, `ui_all_in_one.py`, `resources*`, `app_main.py`) were removed;
 everything is now built in code under `ui/`. Not yet built: the optional Dusk theme toggle,
 and a Settings page.

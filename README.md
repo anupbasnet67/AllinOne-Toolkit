@@ -1,6 +1,6 @@
 # All-in-One Toolkit 🛠️
 
-A modular desktop application built with **Python** and **PySide6**. This toolkit is designed as a central hub for various productivity apps, featuring **Images to PDF**, a **PDF Toolkit**, a smart **Image Compressor** and an intuitive **Image Cropper**.
+A modular desktop application built with **Python** and **PySide6**. This toolkit is designed as a central hub for various productivity apps, featuring **Images to PDF**, a **PDF Toolkit**, **Fill PDF**, a smart **Image Compressor** and an intuitive **Image Cropper**.
 
 ## 🖼️ Available Apps
 
@@ -35,6 +35,23 @@ Merge PDFs (and photos), put pages in any order, rotate or remove pages, pull ou
 * **Safe**: password-protected and damaged PDFs are skipped with a clear message. PDFs that only restrict editing open fine. You can save over one of the input files.
 * **Fit a size limit**: choose *Keep PDF under* 1, 2, 5 or 10 MB, or a custom size, before saving. Only the photos and scans inside the PDF are recompressed, so text stays sharp and selectable. If a limit can't be reached (a mostly-text PDF), the smallest possible version is saved and the app says so.
 * **Estimated output size** shown live, with a hint when the file is too big for typical upload sites.
+
+---
+
+### Fill PDF
+
+Fill in templates, worksheets and application forms by typing right on the PDF. No more layouts falling apart when the file is opened in Docs or Word.
+
+#### ✨ Key Features
+
+* **Click anywhere and type**: what you type is saved as real, selectable text exactly where you put it. The original page isn't changed or re-rendered.
+* **Snaps to blank lines**: click near a `Name: ________` line and the text sits neatly on it.
+* **Paragraph boxes**: drag a box to write longer answers that wrap neatly inside it. Drag the box's edge to make it wider or narrower.
+* **Sign it**: draw your signature with the mouse, touchpad or a pen, or upload a photo of it signed on paper (the paper is removed automatically). It's remembered on your computer, so the next PDF takes one click, and **Forget** removes it.
+* **Check ✓, cross ✗ and today's date** for checkboxes and date fields.
+* **Fix things easily**: drag to move, double-click to edit, resize signatures by their corner, change size and ink (black or blue), Delete to remove, arrow keys to nudge, and **Undo**.
+* **Fillable PDFs**: existing form fields are highlighted. Type into them and press Tab to jump to the next one. Checkboxes toggle with a click.
+* Works with rotated and cropped pages. Fonts are embedded, so the PDF looks the same on every device.
 
 ---
 
@@ -132,6 +149,7 @@ AllinOne-Toolkit/
 ├── apps/                    # tool logic (no widgets)
 │   ├── images_to_pdf/pdf_logic.py
 │   ├── pdf_toolkit/         # toolkit_logic.py, shrink_logic.py (size limit)
+│   ├── pdf_filler/filler_logic.py
 │   ├── image_compressor/compressor_logic.py
 │   └── image_cropper/cropper_logic.py
 ├── ui/
@@ -139,7 +157,7 @@ AllinOne-Toolkit/
 │   ├── assets.py            # asset paths + tinted SVG icons
 │   ├── theme/               # tokens.py, style.qss, apply_theme()
 │   ├── components/          # shared widgets (drop zone, inspector, toast, …)
-│   ├── pages/               # home.py, images_to_pdf.py, pdf_toolkit.py, compressor.py, cropper.py
+│   ├── pages/               # home.py, images_to_pdf.py, pdf_toolkit.py, pdf_filler.py, compressor.py, cropper.py
 │   └── icons/               # line icons (SVG, currentColor)
 ├── icons&images/            # logo and tool illustrations
 └── README.md
@@ -210,6 +228,16 @@ The application will open with the available tools accessible from the main inte
 5. To save everything, click **Create PDF**. To save only some pages, select them and click **Extract selected…**.
 6. Click **Open file** in the notification to check the result.
 
+### Fill PDF
+
+1. Open **Fill PDF** from the sidebar and drop in your PDF (or click **Browse files**).
+2. Click where you want to write and type. Click near a blank line and the text lines up on it. For a longer answer, drag a box and type: the text wraps inside it.
+3. Use **Check ✓**, **Cross ✗** or **Date** under *Click to add* for boxes and dates.
+4. To sign, choose **Sign** and click the signature line. The first time, draw your signature or upload a photo of it. Drag its corner to resize it.
+5. Drag to move, double-click to edit, and use **A− / A+** and **Ink** to adjust. Press `Ctrl+Z` to undo.
+6. If the PDF is fillable, click a highlighted field (or **Go to first field**) and press `Tab` to move through them.
+7. Click **Save PDF**, then **Open file** to check it.
+
 ### Image Compressor
 
 1. Navigate to the **Image Compressor** section.
@@ -260,6 +288,7 @@ The toolkit is designed to be expanded with additional productivity applications
 * [x] **Image Compressor**
 * [x] **Image Cropper**
 * [x] **PDF Toolkit**: merge, reorder, rotate, remove and extract pages, and shrink to a size limit
+* [x] **Fill PDF**: type on any PDF, paragraph boxes, signatures, snap to blank lines, fill form fields
 * [ ] **Image converter & resizer**: batch, including HEIC → JPG
 * [ ] **Document scanner**: straighten and clean up photos of paper
 * [ ] **Word & character counter**, **QR code generator**

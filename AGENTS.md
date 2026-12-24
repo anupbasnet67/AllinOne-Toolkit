@@ -14,6 +14,7 @@ behind one sidebar. Current tools:
 |---|---|---|
 | Images to PDF: many images → compressed → ordered → one small PDF (size limit, B&W, page layout) | `ui/pages/images_to_pdf.py` | `apps/images_to_pdf/pdf_logic.py` |
 | PDF Toolkit: merge PDFs + images, reorder/rotate/remove pages, extract selected, fit a size limit | `ui/pages/pdf_toolkit.py` | `apps/pdf_toolkit/toolkit_logic.py`, `shrink_logic.py` |
+| Fill PDF: type on any PDF (snap to blank lines, wrapping boxes, ✓/✗/date, signatures), fill existing form fields | `ui/pages/pdf_filler.py` | `apps/pdf_filler/filler_logic.py` |
 | Image Compressor: hit a target file size in KB (saves JPG) | `ui/pages/compressor.py` | `apps/image_compressor/compressor_logic.py` |
 | Image Cropper — free/fixed-ratio crop, rotate, zoom, save PNG/JPG/WebP | `ui/pages/cropper.py` | `apps/image_cropper/cropper_logic.py` |
 
@@ -28,7 +29,7 @@ python main.py
 
 - The project folder is `icons&images` — **quote paths** containing `&` in shells.
 - Dev machine is Windows 11; both PowerShell and Git Bash are used.
-- The project has a `.venv`, and `python` resolves to it here. Install packages into it (`python -m pip install …`), not into the system Python.
+- The project has a `.venv` with all dependencies. The shell doesn't always activate it, and plain `python` may then be a system Python without pypdf. Run things with `.venv\Scripts\python.exe` (or activate the venv first), and install packages into it with `.venv\Scripts\python.exe -m pip install …`.
 - HEIC support is registered once in `apps/image_compressor/compressor_logic.py` (`HEIF_SUPPORTED`). Tools must use that flag rather than importing `pillow_heif` themselves. Qt can't decode HEIC, so previews of HEIC files go through Pillow.
 
 ## 3. Architecture
@@ -51,7 +52,7 @@ Key rules:
 - **Tools register in one place:** `TOOLS` in `ui/shell.py`. The sidebar, home cards, stacked pages and `Ctrl+1..9` shortcuts are generated from it.
 - **Every tool page subclasses `ToolPage`** (`ui/components/tool_page.py`) and sets `name`, `subtitle`, `description`, `icon_name`, `illustration`. It fills `self.workspace_stack` (left) and `self.inspector` (right), and overrides `open_file()`, `primary_action()` and `reset()` for `Ctrl+O / Ctrl+S / Ctrl+R`.
 - **Logic stays out of the UI.** Logic functions return data, such as `CompressionResult`, and the page decides how to show it.
-- **Shared logic is reused, not copied.** Images to PDF compresses with `ImageProcessor` from the compressor (`load`, `encode`, `compress_to_bytes`), and its PDF writer embeds those JPEG bytes directly, with no re-encoding. The PDF Toolkit turns images into pages with that same writer (`pdf_bytes`) and copies PDF pages unchanged with pypdf. Its size limit (`shrink_logic.py`) recompresses only the 8-bit RGB/gray images inside the PDF, also with `compress_to_bytes`. It never touches text, fonts or vectors, and skips image types where JPEG would hurt: CCITT/JBIG2 black-and-white scans, JPEG 2000, CMYK, indexed and masked images.
+- **Shared logic is reused, not copied.** Images to PDF compresses with `ImageProcessor` from the compressor (`load`, `encode`, `compress_to_bytes`), and its PDF writer embeds those JPEG bytes directly, with no re-encoding. The PDF Toolkit turns images into pages with that same writer (`pdf_bytes`) and copies PDF pages unchanged with pypdf. Fill PDF draws typed text into an overlay with `QPdfWriter` (fonts embedded, so text is selectable and any script works) and merges it onto the original pages with pypdf (`merge_transformed_page`, so rotated and cropped pages line up). It works in *display points*: the page as shown, origin top-left. Its size limit (`shrink_logic.py`) recompresses only the 8-bit RGB/gray images inside the PDF, also with `compress_to_bytes`. It never touches text, fonts or vectors, and skips image types where JPEG would hurt: CCITT/JBIG2 black-and-white scans, JPEG 2000, CMYK, indexed and masked images.
 - **Slow work runs off the UI thread.** Prefer `JobRunner` (`ui/components/jobs.py`): `jobs.start(fn, *args, on_done=..., on_progress=...)` runs a plain function on a pool and delivers results on the UI thread. Older pages use their own `QRunnable`s. While it runs, disable the inputs and show the progress on the primary button.
 
 ## 4. UI rules (summary — full detail in DESIGN.md)
